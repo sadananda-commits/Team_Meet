@@ -39,7 +39,7 @@ export default function MeetingDetailPage({ params }: { params: { id: string } }
 
   async function handleCancel() {
     if (!meeting) return;
-    if (!confirm('Cancel this meeting? It will no longer appear as active, but its history is kept.')) return;
+    if (!confirm('Delete this meeting? It will disappear from everyone\'s dashboard and the link will stop working. Past attendance records are kept for your own history.')) return;
     setIsCancelling(true);
     setCancelError(null);
     try {
@@ -122,15 +122,23 @@ export default function MeetingDetailPage({ params }: { params: { id: string } }
           Join meeting
         </Link>
         {isOwner && meeting.is_active && (
+          <Link
+            href={`/meetings/${meeting.id}/edit`}
+            className="rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink hover:border-indigo hover:text-indigo"
+          >
+            Edit meeting
+          </Link>
+        )}
+        {isOwner && meeting.is_active && (
           <button
             onClick={handleCancel}
             disabled={isCancelling}
             className="rounded-full border border-line px-5 py-2.5 text-sm font-medium text-slate hover:border-red-300 hover:text-red-600 disabled:opacity-60"
           >
-            {isCancelling ? 'Cancelling…' : 'Cancel meeting'}
+            {isCancelling ? 'Deleting…' : 'Delete meeting'}
           </button>
         )}
-        {!meeting.is_active && <span className="text-sm text-slate-light">This meeting has been cancelled.</span>}
+        {!meeting.is_active && <span className="text-sm text-slate-light">This meeting has been deleted.</span>}
       </div>
       {cancelError && <p className="text-sm text-red-600">{cancelError}</p>}
     </div>
