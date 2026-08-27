@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useJoinMeeting } from '@/lib/hooks/useJoinMeeting';
+import { isPublicJitsiDemoServer } from '@/lib/jitsi-client';
+import { PublicJitsiFallback } from '@/components/PublicJitsiFallback';
 
 const JitsiRoom = dynamic(() => import('@/components/JitsiRoom').then((mod) => mod.JitsiRoom), {
   ssr: false,
@@ -22,7 +23,6 @@ export default function MeetingRoomPage({ params }: { params: { roomName: string
   const { user, isLoading: authLoading } = useAuth();
   const { state, join, leave } = useJoinMeeting(params.roomName);
   const [displayName, setDisplayName] = useState('');
-  const router = useRouter();
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -42,7 +42,29 @@ export default function MeetingRoomPage({ params }: { params: { roomName: string
   }
 
   if (state.status === 'in_call') {
-    return <JitsiRoom domain={state.jitsi.domain} roomName={state.jitsi.room_name} jwt={state.jitsi.jwt} displayName={state.jitsi.display_name} onLeave={handleLeave} />;
+    // meet.jit.si (Jitsi's public demo server) restricts *embedded*
+    // sessions to a few minutes — see src/lib/jitsi-client.ts. A
+    // self-hosted domain (docs/JITSI_DEPLOYMENT.md) has no such limit and
+    // uses the full in-app embed below.
+    if (isPublicJitsiDemoServer(state.jitsi.domain)) {
+      return (
+        <PublicJitsiFallback
+          domain={state.jitsi.domain}
+          roomName={state.jitsi.room_name}
+          displayName={state.jitsi.display_name}
+          onLeave={handleLeave}
+        />
+      );
+    }
+    return (
+      <JitsiRoom
+        domain={state.jitsi.domain}
+        roomName={state.jitsi.room_name}
+        jwt={state.jitsi.jwt}
+        displayName={state.jitsi.display_name}
+        onLeave={handleLeave}
+      />
+    );
   }
 
   if (state.status === 'left') {
