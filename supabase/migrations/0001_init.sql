@@ -145,16 +145,36 @@ create policy "users_update_self" on public.users
 --   (b) visibility = 'members_only' and the requester is authenticated, or
 --   (c) the requester created it, or
 --   (d) the requester holds a pending/accepted invitation.
+--
+-- The invitation check is done through a SECURITY DEFINER function rather
+-- than a direct subquery on meeting_invitations. meeting_invitations' own
+-- policy (invitations_select, below) queries back into meetings — a direct
+-- subquery here would create a circular RLS check ("infinite recursion
+-- detected in policy for relation meetings"). Because this function is
+-- owned by the migration role, which also owns meeting_invitations, its
+-- internal query bypasses RLS entirely (Postgres never applies RLS to a
+-- table's owner), so the cycle never triggers.
+create or replace function public.is_meeting_invitee(meeting_id_input uuid)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.meeting_invitations mi
+    where mi.meeting_id = meeting_id_input
+      and mi.email = auth.jwt() ->> 'email'
+      and mi.status <> 'declined'
+  );
+$$;
+
 create policy "meetings_select" on public.meetings
   for select using (
     visibility = 'anyone_with_link'
     or (visibility = 'members_only' and auth.role() = 'authenticated')
     or created_by = auth.uid()
-    or exists (
-      select 1 from public.meeting_invitations mi
-      where mi.meeting_id = meetings.id
-        and mi.email = auth.jwt() ->> 'email'
-    )
+    or public.is_meeting_invitee(meetings.id)
   );
 
 create policy "meetings_insert_authenticated" on public.meetings

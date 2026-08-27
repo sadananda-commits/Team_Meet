@@ -24,6 +24,12 @@ NEXT_PUBLIC_JITSI_DOMAIN=meet.example.com
 # app before a user is handed a token — never trust the client alone.
 # Leave unset if your Jitsi deployment does not require JWT auth.
 JITSI_INTERNAL_SECRET=change-me
+
+# SERVER ONLY. Shared secret for the Bhaktivedanta portal single sign-on
+# bridge (see docs/SSO_BHAKTIVEDANTA.md) — must exactly match
+# TEAMMEET_SSO_SECRET set on the Bhaktivedanta portal's Vercel project.
+# Leave unset if you aren't using that integration.
+BHAKTIVEDANTA_SSO_SECRET=change-me
 ```
 
 ## Notes on secret handling
