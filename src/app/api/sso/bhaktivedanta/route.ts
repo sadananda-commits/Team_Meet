@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyBhaktivedantaSsoToken } from '@/lib/sso';
 import { getServiceRoleClient } from '@/lib/supabase/server';
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+// Strip any trailing slash so `${APP_URL}/dashboard` below can't become
+// `.../dashboard/` — but this can't protect against APP_URL itself being
+// set to the wrong thing (e.g. including "/dashboard"). Set
+// NEXT_PUBLIC_APP_URL to the bare origin only, no path — see
+// docs/ENVIRONMENT.md.
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
 function errorPage(message: string) {
   // A plain HTML page rather than JSON: this endpoint is only ever reached
