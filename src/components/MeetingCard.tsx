@@ -32,9 +32,9 @@ export function MeetingCard({ occurrence, showDate = true }: MeetingCardProps) {
         {isRecurring && <span className="mt-1 w-px flex-1 bg-line" aria-hidden />}
       </div>
 
-      <div className="min-w-0 flex-1">
+      <Link href={`/meetings/${meeting.id}`} className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <h3 className="truncate font-display text-base font-medium text-ink">{meeting.title}</h3>
+          <h3 className="truncate font-display text-base font-medium text-ink hover:text-indigo">{meeting.title}</h3>
           {joinable && (
             <span className="shrink-0 rounded-full bg-live-mist px-2 py-0.5 text-xs font-medium text-live">Live now</span>
           )}
@@ -51,7 +51,7 @@ export function MeetingCard({ occurrence, showDate = true }: MeetingCardProps) {
           <span className="mx-1.5">·</span>
           <span className="font-mono">{meeting.room_name}</span>
         </p>
-      </div>
+      </Link>
 
       <Link
         href={`/meet/${meeting.room_name}`}
