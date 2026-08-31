@@ -95,30 +95,18 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    // --- Participant cap check (authoritative, server-side) ---
-    const { count, error: countError } = await db
-      .from('meeting_participants')
-      .select('id', { count: 'exact', head: true })
-      .eq('meeting_id', meeting.id)
-      .is('left_at', null);
+    // --- Participant count (informational only; no cap is enforced) ---
+const { count, error: countError } = await db
+  .from('meeting_participants')
+  .select('id', { count: 'exact', head: true })
+  .eq('meeting_id', meeting.id)
+  .is('left_at', null);
 
-    if (countError) {
-      return NextResponse.json<ApiError>({ error: countError.message }, { status: 500 });
-    }
+if (countError) {
+  return NextResponse.json<ApiError>({ error: countError.message }, { status: 500 });
+}
 
-    const currentCount = count ?? 0;
-    if (currentCount >= meeting.max_participants) {
-      return NextResponse.json<JoinMeetingResponse>(
-        {
-          allowed: false,
-          reason: 'meeting_full',
-          jitsi: null,
-          participant_count: currentCount,
-          max_participants: meeting.max_participants,
-        },
-        { status: 409 }
-      );
-    }
+const currentCount = count ?? 0;
 
     // --- Record the join and mint Jitsi credentials ---
     const participantUserId = actor.userId; // null for anonymous joins, by design

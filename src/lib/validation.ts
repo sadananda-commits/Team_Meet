@@ -16,7 +16,7 @@ const meetingFieldsSchema = z.object({
   start_datetime: z.string().datetime({ message: 'start_datetime must be ISO 8601' }),
   duration_minutes: z.number().int().min(5).max(480),
   timezone: z.string().min(1, 'Timezone is required'),
-  max_participants: z.number().int().min(1).max(15).default(15),
+  max_participants: z.number().int().min(1).default(1000),
   meeting_type: z.enum(['one_time', 'recurring']),
   visibility: z.enum(['anyone_with_link', 'members_only', 'invite_only']),
   room_name: z
