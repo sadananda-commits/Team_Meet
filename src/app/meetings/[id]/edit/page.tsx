@@ -194,13 +194,13 @@ function EditMeetingForm({ meeting }: { meeting: NonNullable<ReturnType<typeof u
         </Field>
       </div>
 
-      <Field label="Maximum participants" hint="Up to 15, per the portal-wide cap.">
+      <Field label="Maximum participants" hint="Up to 150, per the portal-wide cap.">
         <input
           type="number"
           min={1}
-          max={15}
+          max={150}
           value={maxParticipants}
-          onChange={(e) => setMaxParticipants(Math.min(15, Math.max(1, Number(e.target.value))))}
+          onChange={(e) => setMaxParticipants(Math.min(150, Math.max(1, Number(e.target.value))))}
           className="input w-24"
         />
       </Field>
